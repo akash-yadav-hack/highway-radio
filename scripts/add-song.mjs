@@ -3,11 +3,12 @@
  * Adds a song end-to-end:
  *   1. probes the duration with ffprobe
  *   2. copies/renames it into public/music as NN-slug.mp3
- *   3. uploads that file to ImageKit (/music)
- *   4. appends the track to src/lib/tracks.ts
+ *   3. optionally stages its cover in public/covers as NN-slug.jpg
+ *   4. uploads the song and cover to ImageKit (/music, /covers)
+ *   5. appends the track to src/lib/tracks.ts
  *
  * Usage:
- *   npm run add:song -- "C:\Music\song.mp3" --title="..." --film="..." --year=1974 --artist="..."
+ *   npm run add:song -- "C:\Music\song.mp3" --title="..." --film="..." --year=1974 --artist="..." --cover="C:\Art\cover.jpg"
  *   npm run add:song                    # picks up any unreferenced file in public/music
  *
  * Title, film, year and artist are prompted when missing. Use --defaults (or run
@@ -29,8 +30,10 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 
 const AUDIO_TYPES = new Set([".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac"]);
+const COVER_TYPES = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const TRACKS_FILE = path.join(process.cwd(), "src/lib/tracks.ts");
 const MUSIC_DIR = path.join(process.cwd(), "public/music");
+const COVERS_DIR = path.join(process.cwd(), "public/covers");
 
 const args = process.argv.slice(2);
 const flags = Object.fromEntries(
@@ -221,12 +224,39 @@ async function main() {
       );
     }
 
+    let coverFileName = "";
+    let coverTarget = "";
+    if (flags.cover) {
+      const coverSource = path.resolve(flags.cover);
+      if (!existsSync(coverSource)) fail(`Cover not found: ${coverSource}`);
+      const coverExtension = path.extname(coverSource).toLowerCase();
+      if (!COVER_TYPES.has(coverExtension)) {
+        fail(`Unsupported cover type: ${coverExtension || "(none)"}`);
+      }
+      coverFileName = `${String(number).padStart(2, "0")}-${slug}${coverExtension}`;
+      coverTarget = path.join(COVERS_DIR, coverFileName);
+      await mkdir(COVERS_DIR, { recursive: true });
+      await copyFile(coverSource, coverTarget);
+      console.log(`Staged cover → public/covers/${coverFileName}`);
+    }
+
     console.log("Uploading to ImageKit…");
     execFileSync(
       process.execPath,
       ["scripts/upload-media.mjs", "--only=music", `--match=${fileName}`],
       { stdio: "inherit" },
     );
+
+    if (coverFileName) {
+      execFileSync(
+        process.execPath,
+        ["scripts/upload-media.mjs", "--only=covers", `--match=${coverFileName}`],
+        { stdio: "inherit" },
+      );
+      await unlink(coverTarget).catch(() => {});
+      await rmdir(COVERS_DIR).catch(() => {});
+      console.log("Removed the local cover staging copy after upload.");
+    }
 
     // The original stays next to where it came from; drop the staging copy so
     // local uploads do not quietly rebuild a large public/music folder.
@@ -252,6 +282,9 @@ async function main() {
       artist ? `    artist: "${escape(artist)}",` : null,
       `    duration: ${duration},`,
       `    src: mediaUrl("/music/${fileName}"),`,
+      coverFileName
+        ? `    cover: mediaUrl("/covers/${coverFileName}"),`
+        : null,
       "  },",
       "",
     ]

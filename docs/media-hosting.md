@@ -78,23 +78,23 @@ still supports range requests (seeking).
 ### Adding a song later
 
 The uploader only handles files that already exist locally. The add-song script
-ties the whole flow together — duration probe, file naming, CDN upload, and a new
-entry in `src/lib/tracks.ts`:
+ties the whole flow together — duration probe, file naming, song and cover CDN
+upload, and a new entry in `src/lib/tracks.ts`:
 
 ```bash
-npm run add:song -- "C:\Music\song.mp3"
+npm run add:song -- "C:\Music\song.mp3" --cover="C:\Art\cover.jpg"
 ```
 
 It prompts for title, film, year, and artist. For a fully scripted run:
 
 ```bash
-node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="..." --film="..." --year=1974 --artist="..."
+node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="..." --film="..." --year=1974 --artist="..." --cover="C:\Art\cover.jpg"
 ```
 
 Or drop the file into `public/music/` and run `npm run add:song` with no arguments;
 it picks up unreferenced audio files. Staging folders are created on demand, and
 a staged copy of an external file (and the empty folder) is removed after a
-successful upload. Missing film/year/artist is allowed.
+successful upload. Missing film/year/artist or `--cover` is allowed.
 
 ---
 
