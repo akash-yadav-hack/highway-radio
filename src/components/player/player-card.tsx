@@ -9,7 +9,7 @@ import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
 export function PlayerCard({ className }: { className?: string }) {
-  const { track, isPlaying, elapsedLabel, durationLabel } = usePlayer();
+  const { track, isPlaying, elapsedLabel, durationLabel, error } = usePlayer();
   const meta = [trackMeta(track), track.artist].filter(Boolean).join(" · ");
 
   return (
@@ -34,7 +34,14 @@ export function PlayerCard({ className }: { className?: string }) {
             </span>
           </div>
 
-          {meta ? (
+          {error ? (
+            <p
+              role="alert"
+              className="mt-0.5 truncate text-[11px] text-[#efb49c]"
+            >
+              {error}
+            </p>
+          ) : meta ? (
             <p className="mt-0.5 truncate text-[11px] text-[#f3e6d2]/55">
               {meta}
             </p>

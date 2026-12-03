@@ -7,7 +7,7 @@ import { Vinyl } from "@/components/player/vinyl";
 import { trackMeta } from "@/lib/tracks";
 
 export function MobileDock() {
-  const { track, isPlaying, elapsedLabel, durationLabel } = usePlayer();
+  const { track, isPlaying, elapsedLabel, durationLabel, error } = usePlayer();
   const meta = [trackMeta(track), track.artist].filter(Boolean).join(" · ");
 
   return (
@@ -19,7 +19,11 @@ export function MobileDock() {
             <p className="truncate font-display text-sm leading-tight text-[#f8efe0]">
               {track.title}
             </p>
-            {meta ? (
+            {error ? (
+              <p role="alert" className="mt-0.5 truncate text-[9px] text-[#efb49c]">
+                {error}
+              </p>
+            ) : meta ? (
               <p className="mt-0.5 truncate text-[9px] text-[#f3e6d2]/55">
                 {meta}
               </p>

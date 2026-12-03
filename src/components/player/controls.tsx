@@ -81,12 +81,22 @@ export function NextButton(props: SkipButtonProps) {
 }
 
 export function VolumeControl({ className }: { className?: string }) {
-  const { volume, setVolume } = usePlayer();
-  const VolumeIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const { volume, isMuted, setVolume, toggleMute } = usePlayer();
+  const silent = isMuted || volume === 0;
+  const VolumeIcon = silent ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <VolumeIcon className="size-4 shrink-0 text-[#f3e3c3]/55" />
+    <div className={cn("relative z-10 flex items-center gap-2", className)}>
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={silent ? "Unmute the radio" : "Mute the radio"}
+        aria-pressed={silent}
+        title={silent ? "Unmute" : "Mute"}
+        className="pointer-events-auto grid size-7 shrink-0 place-items-center rounded-full text-[#f3e3c3]/60 transition hover:bg-white/10 hover:text-[#f8efdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8efdc]/60"
+      >
+        <VolumeIcon className="size-4" />
+      </button>
       <Slider
         value={[Math.round(volume * 100)]}
         onValueChange={(value) =>
