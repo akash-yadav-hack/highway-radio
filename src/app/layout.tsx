@@ -44,6 +44,21 @@ export const metadata: Metadata = {
       "Three truck windows, one endless road. Handpicked retro Hindi songs playing on loop.",
     images: [mediaUrl("/truck/evening.jpg")],
     type: "website",
+    siteName: "Highway Radio",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Highway Radio · Old Hindi Songs for the Long Road",
+    description:
+      "Three truck windows, one endless road. Handpicked retro Hindi songs playing on loop.",
+    images: [mediaUrl("/truck/evening.jpg")],
+  },
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
