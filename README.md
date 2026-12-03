@@ -1,184 +1,176 @@
-# Highway Radio · Truck FM
+# Highway Radio
 
-Three windows. One long road. Old Hindi songs.
+Highway Radio is a full-screen retro music player. It shows a truck dashboard with
+three road views and plays old Hindi songs on loop.
 
-A full-screen truck-driving scene that plays sixteen handpicked Hindi film classics
-on loop through a dashboard radio. Every song change rolls the view from morning
-to afternoon to evening and back. No library browsing; just play, pause, seek, or
-skip.
+The background changes with the playlist. Song 1 shows morning, song 2 shows
+afternoon, song 3 shows evening, and then it repeats. The songs, covers and truck
+videos are loaded from ImageKit, so this repo only contains the code.
 
-## Stack
+## What you need
 
-- **Next.js 16** (App Router, Turbopack) + React 19 + TypeScript
-- **Tailwind CSS v4** + **shadcn/ui** (Base UI)
-- **next/font**: Fraunces (display), DM Sans (UI), Caveat (handwritten accents)
-- Player state: React context + a single `<audio>` element mounted in the root layout
-- Pointer-driven seek bar (click, drag, touch, or keyboard) and volume/mute control
-- **Media Session API** for lock-screen / hardware media keys
+- Node.js 20 or newer
+- npm
+- An ImageKit account (or any CDN that gives you direct file URLs)
+- ffmpeg with ffprobe on your PATH, only if you want to use the add song script
 
-## Run it
+## How to run the project
 
-```bash
-npm install
-npm run dev
-```
+1. Download or clone this repo, then open a terminal in the project folder.
 
-Create `.env.local` from `.env.example` and set `NEXT_PUBLIC_MEDIA_BASE_URL` to
-your CDN endpoint first. The repo ships no local media, so without it the UI loads
-but the songs, covers, and truck clips 404.
+2. Install the packages.
 
-Open http://localhost:3000 and press **Start the engine** (the gesture is required
-for audio autoplay by every browser).
+   ```bash
+   npm install
+   ```
+
+3. Copy `.env.example` to `.env.local`.
+
+   On Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+4. Open `.env.local` and fill in your media URL.
+
+   ```env
+   NEXT_PUBLIC_MEDIA_BASE_URL=https://ik.imagekit.io/your_endpoint
+   ```
+
+   This is the only required variable. The app builds every song, cover and video
+   URL from it. The public folder is not needed at runtime.
+
+   If you also want to use the upload scripts, add these two lines:
+
+   ```env
+   IMAGEKIT_PRIVATE_KEY=your_private_key
+   IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_endpoint
+   ```
+
+   `NEXT_PUBLIC_SITE_URL` is optional. Set it to your real site address when you
+   deploy, for example `https://highway-radio.vercel.app`.
+
+5. Start the development server.
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open http://localhost:3000 and click **Start the engine**.
+
+The browser needs that click before it will play audio.
+
+## Build for production
 
 ```bash
 npm run build
 npm start
 ```
 
-## The three scenes
+Before building, make sure `NEXT_PUBLIC_MEDIA_BASE_URL` is set. It is baked into
+the build, so changing it later means you need to build again.
 
-| Scene | CDN clip |
-| --- | --- |
-| Morning | `/truck/morning.mp4` |
-| Afternoon | `/truck/afternoon.mp4` |
-| Evening | `/truck/evening.mp4` |
+## Where the media goes
 
-The background follows the playlist: track 1 is morning, track 2 afternoon, track 3
-evening, then it cycles. Pressing Next/Previous — or letting a song finish —
-crossfades to the next scene over 1.5s. All three clips stay stacked so the cabin
-never jumps; the idle clips pause once the fade ends to keep bandwidth down.
-Scenes are defined in `src/lib/views.ts`.
+The app expects these paths on your CDN:
 
-## Media hosting (keep the repo small)
-
-All songs, covers, and truck clips live on the CDN, so nothing large is **committed**
-or kept in `public/`. Every media URL is built from one required variable:
-
-```env
-NEXT_PUBLIC_MEDIA_BASE_URL=https://ik.imagekit.io/<your-url-endpoint>
+```text
+/music/01-dekha-ek-khwab.mp3
+/covers/01-dekha-ek-khwab.jpg
+/truck/morning.mp4
+/truck/morning.jpg
+/truck/afternoon.mp4
+/truck/afternoon.jpg
+/truck/evening.mp4
+/truck/evening.jpg
 ```
 
-It resolves to:
+Keep the filenames the same as `src/lib/tracks.ts` and `src/lib/views.ts`.
 
-- `${NEXT_PUBLIC_MEDIA_BASE_URL}/music/<file>.mp3`
-- `${NEXT_PUBLIC_MEDIA_BASE_URL}/covers/<file>.jpg`
-- `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.mp4`
-- `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.jpg` (and afternoon/evening)
-
-If the variable is missing, the URLs fall back to `/music/...`; with `public/`
-gone those requests 404. Set the same variable on your host (Vercel → Project
-Settings → Environment Variables) and rebuild, because it is inlined at build time.
-
-Works with ImageKit or Cloudinary. The ImageKit uploader reads optional local
-staging copies from `public/`; it recreates nothing by itself:
+If you want to upload from your computer, put the files in `public/music`,
+`public/covers` and `public/truck`, then run:
 
 ```bash
-npm run upload:media     # songs + covers + all three scenes + posters
-npm run upload:music     # songs only
-npm run upload:covers    # album art only
-npm run upload:truck     # scenes + posters only
+npm run upload:media
 ```
 
-See **[docs/media-hosting.md](docs/media-hosting.md)** for the full walkthrough.
+You can also upload only one type:
 
-## Add a song
+```bash
+npm run upload:music
+npm run upload:covers
+npm run upload:truck
+```
 
-One command probes the duration, names the file, uploads the song and optional
-cover art to ImageKit, and appends the entry to the playlist:
+The upload scripts need `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` in
+`.env.local`. Do not commit that file.
+
+## Add a new song
+
+Use the add song script. It reads the duration, names the file, uploads the song,
+and adds the entry to `src/lib/tracks.ts`.
 
 ```bash
 npm run add:song -- "C:\Music\song.mp3" --cover="C:\Art\cover.jpg"
 ```
 
-It asks for title, film, year, and artist. To pass them non-interactively:
+It will ask for the title, film, year and artist. You can also pass them directly:
 
 ```bash
-node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="Ek Ajnabee Haseena Se" --film="Ajnabee" --year=1974 --artist="Kishore Kumar" --cover="C:\Art\ajnabee.jpg"
+node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="Song name" --film="Film name" --year=1995 --artist="Singer name" --cover="C:\Art\cover.jpg"
 ```
 
-Or drop a file into `public/music/` and run `npm run add:song` with no arguments;
-it picks up any unreferenced file. The script creates `public/music/` and
-`public/covers/` when needed, then removes the staging copies and empty folders
-after uploading an external file. Missing film/year/artist, or `--cover`, can be
-left out. Requires `ffprobe` on `PATH` and `IMAGEKIT_PRIVATE_KEY` in `.env.local`.
+The cover is optional. If you skip it, the disc shows a plain vinyl look.
 
-## Project layout
+You can also drop a file in `public/music` and run `npm run add:song` without any
+arguments. The script will find the new file. After uploading, it removes the
+temporary copy from `public`.
 
+## Player controls
+
+- Play and pause with the middle button.
+- Skip with the previous and next buttons.
+- Click or drag anywhere on the progress bar to seek. It also works with touch.
+- Use the arrow keys, Home, End, PageUp or PageDown when the progress bar is
+  focused.
+- Change the volume with the slider.
+- Click the speaker icon to mute or unmute.
+
+Volume is saved in your browser. Playback moves to the next song automatically
+and loops back to the first song after the last one.
+
+## Notes about the media
+
+The demo songs and album covers are copyrighted. I am using them here only for a
+private preview. If you make this site public, use music and artwork that you have
+the rights to use, or keep the project private.
+
+The repo does not include any songs, videos or covers. Only the code is tracked.
+`public/` is ignored and `.env.local` is ignored too.
+
+If you already published the ImageKit URL somewhere, remember that anyone with
+that URL can access the files. It is a public delivery URL, not a private key. The
+private key must stay secret.
+
+## Project files
+
+```text
+src/app/                  pages, layout and global styles
+src/components/           player, truck scene and overlay
+src/components/player/    audio state, controls, seek bar and disc
+src/lib/                  tracks, scenes and media URL helpers
+scripts/                  song upload and add song scripts
+docs/                     extra hosting notes
 ```
-src/
-  app/
-    layout.tsx                 fonts, metadata, PlayerProvider
-    page.tsx                   renders the highway experience
-    globals.css                palette, keyframes, film grain
-  components/
-    truck-experience.tsx       scene + header + player composition
-    truck-scene.tsx            stacked background clips + crossfade
-    site-header.tsx            floating glass header with on-air status
-    entry-overlay.tsx          "Start the engine" autoplay gate
-    player/
-      player-provider.tsx      single audio element, queue, seeking, Media Session
-      player-card.tsx          desktop dashboard radio card
-      mobile-dock.tsx          mobile bottom dock
-      seek-bar.tsx             draggable progress line
-      controls.tsx             play / previous / next / volume controls
-      vinyl.tsx                spinning record
-      equalizer.tsx            animated signal bars
-  lib/
-    views.ts                   the three scenes + their CDN clips
-    tracks.ts                  track metadata + time formatting
-    media.ts                   builds media URLs from NEXT_PUBLIC_MEDIA_BASE_URL
-scripts/
-  upload-media.mjs             uploads songs + truck assets to ImageKit
-  add-song.mjs                 add a song to the playlist + CDN in one step
-docs/
-  media-hosting.md             CDN setup (ImageKit / Cloudinary)
+
+## Scripts
+
+```bash
+npm run dev          start the dev server
+npm run build        build for production
+npm start            run the production build
+npm run lint         run eslint
+npm run upload:media upload all media to ImageKit
+npm run add:song     add one song to the playlist
 ```
-
-There is no required `public/` media tree. The uploader can use one as optional
-local staging, but runtime media comes from `NEXT_PUBLIC_MEDIA_BASE_URL`.
-
-## Playlist
-
-1. Dekha Ek Khwab — Silsila (1981)
-2. Mere Sapno Ki Rani — Aradhana (1969)
-3. Kya Hua Tera Wada — Hum Kisise Kum Nahin (1977)
-4. Meri Pyari Bindu — Padosan (1968)
-5. O Mere Dil Ke Chain — Mere Jeevan Saathi (1972)
-6. Panna Ki Tamanna Hai — Heera Panna (1973)
-7. Tere Bina Dil Lagta Nahi — Deewana Mastana (1997)
-8. Mere Rang Mein Rangne Wali — Maine Pyar Kiya (1989)
-9. Ek Ajnabee Haseena Se — Ajnabee (1974)
-10. Chunnari Chunnari — Biwi No.1 (1999)
-11. Main Nikla Gaddi Leke — Gadar: Ek Prem Katha (2001)
-12. Main Toh Raste Se Ja Raha Tha — Coolie No.1 (1995)
-13. Odhani Odh Ke Nachu — Tere Naam (2003)
-14. Aaye Ho Meri Zindagi Mein — Raja Hindustani (1996)
-15. Chori Chori Dil Tera — Phool Aur Angaar (1993)
-16. Mujhse Mohabbat Ka Izhaar — Hum Hain Rahi Pyar Ke (1993)
-
-Playback auto-advances and loops back to track 1. Volume is remembered in
-`localStorage`, and the speaker button mutes/unmutes instantly. Click, drag, or
-touch anywhere on the progress bar to seek — the timestamp follows the drag — and
-use the arrow keys, Home, End, or PageUp/PageDown when it has focus. Each track
-carries a `cover` (600x600 album art) that spins on the deck; the disc pauses with
-the audio.
-
-The album art in this demo is sourced from Apple Music / iTunes artwork and is
-only meant for local preview. Replace it with licensed or original art before
-publishing.
-
-## Notes
-
-- The background clips are muted, re-encoded to ~1.3 MB each, and served from the
-  CDN. Their URLs add `?tr=f-mp4`, because ImageKit's auto-format path returns 404
-  for Chrome/Firefox on the bare video URL. The forced format works everywhere and
-  still supports range requests.
-- Songs are commercial, copyrighted recordings. They are fine for a local demo,
-  but you need a license to host or monetize them publicly. Avoid committing the
-  MP3s to a public repository if you plan to open-source the project.
-- Add or reorder tracks in `src/lib/tracks.ts`. Film, year, and artist are optional.
-- `NEXT_PUBLIC_MEDIA_BASE_URL` is inlined at build time — change it in your host's
-  environment variables and redeploy, not just at runtime.
-- Set `NEXT_PUBLIC_SITE_URL` to the deployed origin (for example
-  `https://highway-radio.vercel.app`) so canonical and Open Graph URLs are correct.
-  It falls back to `http://localhost:3000` when unset.
