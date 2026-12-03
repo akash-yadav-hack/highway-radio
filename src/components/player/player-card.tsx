@@ -21,7 +21,7 @@ export function PlayerCard({ className }: { className?: string }) {
       )}
     >
       <div className="flex items-center gap-4">
-        <Vinyl spinning={isPlaying} className="size-16" />
+        <Vinyl spinning={isPlaying} cover={track.cover} className="size-16" />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">

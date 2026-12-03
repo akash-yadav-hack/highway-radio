@@ -14,7 +14,7 @@ export function MobileDock() {
     <div className="fixed inset-x-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 md:hidden">
       <div className="rounded-xl border border-[#d9a45a]/30 bg-[#1a1310]/94 px-2.5 pb-2 pt-2.5 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.9)] backdrop-blur-xl">
         <div className="flex items-center gap-2.5">
-          <Vinyl spinning={isPlaying} className="size-9" />
+          <Vinyl spinning={isPlaying} cover={track.cover} className="size-9" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-sm leading-tight text-[#f8efe0]">
               {track.title}

@@ -10,11 +10,12 @@
  *   3. Run: npm run upload:media
  *
  * Targets:
- *   public/music/*  -> /music/*
- *   public/truck/*  -> /truck/*   (morning / afternoon / evening scenes)
+ *   public/music/*   -> /music/*
+ *   public/truck/*   -> /truck/*   (morning / afternoon / evening scenes)
+ *   public/covers/*  -> /covers/*  (album art for the spinning disc)
  *
  * Flags:
- *   --only=music | --only=truck
+ *   --only=music | --only=truck | --only=covers
  *   --match=<substring>   upload only files whose name contains it
  */
 import { readdir, readFile } from "node:fs/promises";
@@ -37,9 +38,17 @@ const VIDEO_TYPES = {
   ".png": "image/png",
 };
 
+const COVER_TYPES = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
+
 const TARGETS = [
   { key: "music", dir: "public/music", folder: "/music", types: AUDIO_TYPES },
   { key: "truck", dir: "public/truck", folder: "/truck", types: VIDEO_TYPES },
+  { key: "covers", dir: "public/covers", folder: "/covers", types: COVER_TYPES },
 ];
 
 const onlyArg = process.argv
@@ -71,7 +80,7 @@ const targets = onlyArg
   : TARGETS;
 
 if (targets.length === 0) {
-  fail(`Unknown --only value "${onlyArg}". Use music or truck.`);
+  fail(`Unknown --only value "${onlyArg}". Use music, truck or covers.`);
 }
 
 const auth = `Basic ${Buffer.from(`${privateKey}:`).toString("base64")}`;

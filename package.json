@@ -10,6 +10,7 @@
     "upload:media": "node --env-file-if-exists=.env.local scripts/upload-media.mjs",
     "upload:music": "node --env-file-if-exists=.env.local scripts/upload-media.mjs --only=music",
     "upload:truck": "node --env-file-if-exists=.env.local scripts/upload-media.mjs --only=truck",
+    "upload:covers": "node --env-file-if-exists=.env.local scripts/upload-media.mjs --only=covers",
     "add:song": "node --env-file-if-exists=.env.local scripts/add-song.mjs"
   },
   "dependencies": {

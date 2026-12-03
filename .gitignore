@@ -37,6 +37,7 @@ yarn-error.log*
 # media — hosted on a CDN, see docs/media-hosting.md
 /public/music/
 /public/truck/
+/public/covers/
 /*.mp3
 /*.mp4
 /gemini_generated_video_*.mp4

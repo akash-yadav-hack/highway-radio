@@ -57,14 +57,16 @@ NEXT_PUBLIC_MEDIA_BASE_URL=
 - Empty → served from `public/` (local development).
 - Set → loaded from the CDN:
   - `${NEXT_PUBLIC_MEDIA_BASE_URL}/music/<file>.mp3`
+  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/covers/<file>.jpg`
   - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.mp4`
   - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.jpg` (and afternoon/evening)
 
 Works with ImageKit or Cloudinary. Upload script included for ImageKit:
 
 ```bash
-npm run upload:media     # songs + all three scenes + posters
+npm run upload:media     # songs + covers + all three scenes + posters
 npm run upload:music     # songs only
+npm run upload:covers    # album art only
 npm run upload:truck     # scenes + posters only
 ```
 
@@ -121,6 +123,7 @@ docs/
   media-hosting.md             CDN setup (ImageKit / Cloudinary)
 public/
   music/                       the 13 MP3s (gitignored)
+  covers/                      600x600 album art (gitignored)
   truck/                       three clips + posters (gitignored)
 ```
 
@@ -142,7 +145,12 @@ public/
 
 Playback auto-advances and loops back to track 1. Volume is remembered in
 `localStorage`. Drag the line under the song title (or use arrow keys on its dot)
-to seek.
+to seek. Each track carries a `cover` (600x600 album art) that spins on the deck;
+the disc pauses with the audio.
+
+The album art in this demo is sourced from Apple Music / iTunes artwork and is
+only meant for local preview. Replace it with licensed or original art before
+publishing.
 
 ## Notes
 

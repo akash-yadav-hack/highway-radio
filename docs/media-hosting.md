@@ -13,13 +13,15 @@ NEXT_PUBLIC_MEDIA_BASE_URL=
   | Local file | CDN URL |
   | --- | --- |
   | `public/music/01-dekha-ek-khwab.mp3` | `${BASE}/music/01-dekha-ek-khwab.mp3` |
+  | `public/covers/01-dekha-ek-khwab.jpg` | `${BASE}/covers/01-dekha-ek-khwab.jpg` |
   | `public/truck/morning.mp4` | `${BASE}/truck/morning.mp4` |
   | `public/truck/morning.jpg` | `${BASE}/truck/morning.jpg` |
   | `public/truck/afternoon.mp4` | `${BASE}/truck/afternoon.mp4` |
   | `public/truck/evening.mp4` | `${BASE}/truck/evening.mp4` |
 
-`public/music/` and `public/truck/` are gitignored, so pushing the repo stays small.
-Anyone who clones it either adds their own files there or sets the same variable.
+`public/music/`, `public/covers/`, and `public/truck/` are gitignored, so pushing
+the repo stays small. Anyone who clones it either adds their own files there or
+sets the same variable.
 
 Both ImageKit and Cloudinary work; pick one.
 
@@ -45,6 +47,7 @@ Both ImageKit and Cloudinary work; pick one.
    ```
 
    - `public/music/*` → `/music/*`
+   - `public/covers/*` → `/covers/*`
    - `public/truck/*` → `/truck/*`
 
    The script prints the value to use:
@@ -57,6 +60,7 @@ Both ImageKit and Cloudinary work; pick one.
 
    ```bash
    npm run upload:music
+   npm run upload:covers
    npm run upload:truck
    ```
 
@@ -96,9 +100,10 @@ it picks up unreferenced audio files. Missing film/year/artist is allowed.
 
 1. Create a free account at <https://cloudinary.com>.
 2. Note your **cloud name**.
-3. In **Media Library**, create two folders: `music` and `truck`.
+3. In **Media Library**, create three folders: `music`, `covers`, and `truck`.
 4. Upload:
    - the MP3s from `public/music/` into `music/`
+   - the square album art from `public/covers/` into `covers/`
    - `morning`, `afternoon`, and `evening` videos + posters from `public/truck/`
      into `truck/`
 
@@ -144,7 +149,9 @@ change the paths in `src/lib/tracks.ts` / `src/lib/views.ts`.
 - **Licensing:** these are commercial recordings. Uploading them to a public CDN
   and repo distributes copyrighted music, which can get the account or repo
   flagged. Keep the repo private for a demo, or replace the tracks with licensed /
-  royalty-free audio before making it public.
+  royalty-free audio before making it public. The demo cover art is pulled from
+  Apple Music / iTunes artwork and carries the same restriction — swap it for
+  licensed or original art before publishing.
 
 ## Quick check before pushing
 
@@ -153,5 +160,5 @@ git add .
 git status --short
 ```
 
-`public/music/`, `public/truck/`, `.env.local`, and any root-level
+`public/music/`, `public/covers/`, `public/truck/`, `.env.local`, and any root-level
 `*.mp3` / `*.mp4` should not appear. Then commit and push.
