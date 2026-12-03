@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# media — hosted on a CDN, see docs/media-hosting.md
+# media — hosted on a CDN; public folders are optional local staging
 /public/music/
 /public/truck/
 /public/covers/

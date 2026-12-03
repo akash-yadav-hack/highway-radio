@@ -5,7 +5,8 @@
  *   - ImageKit:   https://ik.imagekit.io/<your-url-endpoint>
  *   - Cloudinary: https://res.cloudinary.com/<cloud-name>/video/upload
  *
- * Leave it empty to serve files from `public/` during local development.
+ * The repo ships without a `public/` media folder, so this must be set. If it
+ * is empty the URLs fall back to `/music/...` and return 404.
  */
 const RAW_BASE_URL = process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? "";
 

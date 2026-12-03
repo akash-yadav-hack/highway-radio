@@ -1,27 +1,27 @@
 # Hosting media on a CDN
 
-The repo is set up so songs, the three truck scenes, and their posters do **not**
-live in git. Every media URL is built from one environment variable:
+The repo ships no songs, truck scenes, or posters. Every media URL is built from
+one required environment variable:
 
 ```env
-NEXT_PUBLIC_MEDIA_BASE_URL=
+NEXT_PUBLIC_MEDIA_BASE_URL=https://ik.imagekit.io/<your-url-endpoint>
 ```
 
-- **Empty** → files are served from `public/` (local development).
-- **Set** → files are loaded from the CDN:
+It maps CDN paths directly:
 
-  | Local file | CDN URL |
-  | --- | --- |
-  | `public/music/01-dekha-ek-khwab.mp3` | `${BASE}/music/01-dekha-ek-khwab.mp3` |
-  | `public/covers/01-dekha-ek-khwab.jpg` | `${BASE}/covers/01-dekha-ek-khwab.jpg` |
-  | `public/truck/morning.mp4` | `${BASE}/truck/morning.mp4` |
-  | `public/truck/morning.jpg` | `${BASE}/truck/morning.jpg` |
-  | `public/truck/afternoon.mp4` | `${BASE}/truck/afternoon.mp4` |
-  | `public/truck/evening.mp4` | `${BASE}/truck/evening.mp4` |
+| CDN path | URL |
+| --- | --- |
+| `/music/01-dekha-ek-khwab.mp3` | `${BASE}/music/01-dekha-ek-khwab.mp3` |
+| `/covers/01-dekha-ek-khwab.jpg` | `${BASE}/covers/01-dekha-ek-khwab.jpg` |
+| `/truck/morning.mp4` | `${BASE}/truck/morning.mp4` |
+| `/truck/morning.jpg` | `${BASE}/truck/morning.jpg` |
+| `/truck/afternoon.mp4` | `${BASE}/truck/afternoon.mp4` |
+| `/truck/evening.mp4` | `${BASE}/truck/evening.mp4` |
 
-`public/music/`, `public/covers/`, and `public/truck/` are gitignored, so pushing
-the repo stays small. Anyone who clones it either adds their own files there or
-sets the same variable.
+`public/` is not needed at runtime. Upload scripts can use `public/music/`,
+`public/covers/`, and `public/truck/` as optional local staging folders; they are
+gitignored, and you can delete them after uploading. If the variable is empty,
+URLs fall back to `/music/...` and 404 because no local media is shipped.
 
 Both ImageKit and Cloudinary work; pick one.
 
@@ -46,9 +46,9 @@ Both ImageKit and Cloudinary work; pick one.
    npm run upload:media
    ```
 
-   - `public/music/*` → `/music/*`
-   - `public/covers/*` → `/covers/*`
-   - `public/truck/*` → `/truck/*`
+   - local `public/music/*` staging → `/music/*`
+   - local `public/covers/*` staging → `/covers/*`
+   - local `public/truck/*` staging → `/truck/*`
 
    The script prints the value to use:
 
@@ -92,7 +92,9 @@ node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --
 ```
 
 Or drop the file into `public/music/` and run `npm run add:song` with no arguments;
-it picks up unreferenced audio files. Missing film/year/artist is allowed.
+it picks up unreferenced audio files. Staging folders are created on demand, and
+a staged copy of an external file (and the empty folder) is removed after a
+successful upload. Missing film/year/artist is allowed.
 
 ---
 
@@ -102,10 +104,9 @@ it picks up unreferenced audio files. Missing film/year/artist is allowed.
 2. Note your **cloud name**.
 3. In **Media Library**, create three folders: `music`, `covers`, and `truck`.
 4. Upload:
-   - the MP3s from `public/music/` into `music/`
-   - the square album art from `public/covers/` into `covers/`
-   - `morning`, `afternoon`, and `evening` videos + posters from `public/truck/`
-     into `truck/`
+   - the MP3s from your local copies into `music/`
+   - the square album art into `covers/`
+   - `morning`, `afternoon`, and `evening` videos + posters into `truck/`
 
    Keep the exact filenames. Cloudinary stores audio and video under the **video**
    resource type.
@@ -160,5 +161,6 @@ git add .
 git status --short
 ```
 
-`public/music/`, `public/covers/`, `public/truck/`, `.env.local`, and any root-level
-`*.mp3` / `*.mp4` should not appear. Then commit and push.
+`public/`, `.env.local`, and any root-level `*.mp3` / `*.mp4` should not appear.
+Then commit and push. A clone only needs `NEXT_PUBLIC_MEDIA_BASE_URL` to see the
+full UI and hear the music.

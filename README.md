@@ -23,6 +23,10 @@ npm install
 npm run dev
 ```
 
+Create `.env.local` from `.env.example` and set `NEXT_PUBLIC_MEDIA_BASE_URL` to
+your CDN endpoint first. The repo ships no local media, so without it the UI loads
+but the songs, covers, and truck clips 404.
+
 Open http://localhost:3000 and press **Start the engine** (the gesture is required
 for audio autoplay by every browser).
 
@@ -33,11 +37,11 @@ npm start
 
 ## The three scenes
 
-| Scene | Clip |
+| Scene | CDN clip |
 | --- | --- |
-| Morning | `public/truck/morning.mp4` |
-| Afternoon | `public/truck/afternoon.mp4` |
-| Evening | `public/truck/evening.mp4` |
+| Morning | `/truck/morning.mp4` |
+| Afternoon | `/truck/afternoon.mp4` |
+| Evening | `/truck/evening.mp4` |
 
 The background follows the playlist: track 1 is morning, track 2 afternoon, track 3
 evening, then it cycles. Pressing Next/Previous — or letting a song finish —
@@ -47,21 +51,26 @@ Scenes are defined in `src/lib/views.ts`.
 
 ## Media hosting (keep the repo small)
 
-The thirteen MP3s are ~85 MB and the three background clips are ~4 MB, so none of it is
-**committed**. Every media URL is built from one variable:
+All songs, covers, and truck clips live on the CDN, so nothing large is **committed**
+or kept in `public/`. Every media URL is built from one required variable:
 
 ```env
-NEXT_PUBLIC_MEDIA_BASE_URL=
+NEXT_PUBLIC_MEDIA_BASE_URL=https://ik.imagekit.io/<your-url-endpoint>
 ```
 
-- Empty → served from `public/` (local development).
-- Set → loaded from the CDN:
-  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/music/<file>.mp3`
-  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/covers/<file>.jpg`
-  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.mp4`
-  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.jpg` (and afternoon/evening)
+It resolves to:
 
-Works with ImageKit or Cloudinary. Upload script included for ImageKit:
+- `${NEXT_PUBLIC_MEDIA_BASE_URL}/music/<file>.mp3`
+- `${NEXT_PUBLIC_MEDIA_BASE_URL}/covers/<file>.jpg`
+- `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.mp4`
+- `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.jpg` (and afternoon/evening)
+
+If the variable is missing, the URLs fall back to `/music/...`; with `public/`
+gone those requests 404. Set the same variable on your host (Vercel → Project
+Settings → Environment Variables) and rebuild, because it is inlined at build time.
+
+Works with ImageKit or Cloudinary. The ImageKit uploader reads optional local
+staging copies from `public/`; it recreates nothing by itself:
 
 ```bash
 npm run upload:media     # songs + covers + all three scenes + posters
@@ -88,8 +97,10 @@ node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --
 ```
 
 Or drop a file into `public/music/` and run `npm run add:song` with no arguments;
-it picks up any unreferenced file. Missing film/year/artist can be left out.
-Requires `ffprobe` on `PATH` and `IMAGEKIT_PRIVATE_KEY` in `.env.local`.
+it picks up any unreferenced file. The script creates `public/music/` when needed,
+then removes the staging copy and empty folder after uploading an external file.
+Missing film/year/artist can be left out. Requires `ffprobe` on `PATH` and
+`IMAGEKIT_PRIVATE_KEY` in `.env.local`.
 
 ## Project layout
 
@@ -121,11 +132,10 @@ scripts/
   add-song.mjs                 add a song to the playlist + CDN in one step
 docs/
   media-hosting.md             CDN setup (ImageKit / Cloudinary)
-public/
-  music/                       the 13 MP3s (gitignored)
-  covers/                      600x600 album art (gitignored)
-  truck/                       three clips + posters (gitignored)
 ```
+
+There is no required `public/` media tree. The uploader can use one as optional
+local staging, but runtime media comes from `NEXT_PUBLIC_MEDIA_BASE_URL`.
 
 ## Playlist
 

@@ -15,7 +15,16 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { copyFile, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rmdir,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 
@@ -145,7 +154,9 @@ async function main() {
 
   let source = tracksSource;
   let added = 0;
-  let nextNumber = nextNumberFor(audioFiles);
+  // Count numbers already in tracks.ts too, otherwise the first song added
+  // after deleting the local staging folder would restart at 01.
+  let nextNumber = nextNumberFor([...referenced, ...audioFiles]);
 
   for (const file of sources) {
     const base = path.basename(file);
@@ -192,9 +203,11 @@ async function main() {
     const target = path.join(MUSIC_DIR, fileName);
     const duration = probeDuration(file);
 
+    await mkdir(MUSIC_DIR, { recursive: true });
+
     if (!inMusicDir) {
       await copyFile(file, target);
-      console.log(`\nCopied ${base} → public/music/${fileName}`);
+      console.log(`\nStaged ${base} → public/music/${fileName}`);
     } else if (path.resolve(file) !== path.resolve(target)) {
       await rename(file, target);
       console.log(`\nRenamed ${base} → public/music/${fileName}`);
@@ -214,6 +227,14 @@ async function main() {
       ["scripts/upload-media.mjs", "--only=music", `--match=${fileName}`],
       { stdio: "inherit" },
     );
+
+    // The original stays next to where it came from; drop the staging copy so
+    // local uploads do not quietly rebuild a large public/music folder.
+    if (!inMusicDir) {
+      await unlink(target).catch(() => {});
+      await rmdir(MUSIC_DIR).catch(() => {});
+      console.log("Removed the local staging copy after upload.");
+    }
 
     let id = slug;
     let idSuffix = 2;
