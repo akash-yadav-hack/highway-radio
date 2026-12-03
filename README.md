@@ -1,0 +1,158 @@
+# Highway Radio · Truck FM
+
+Three windows. One long road. Old Hindi songs.
+
+A full-screen truck-driving scene that plays thirteen handpicked Hindi film classics
+on loop through a dashboard radio. Switch between morning, afternoon, and evening
+views — or let the local clock pick one. No library browsing; just play, pause,
+seek, or skip.
+
+## Stack
+
+- **Next.js 16** (App Router, Turbopack) + React 19 + TypeScript
+- **Tailwind CSS v4** + **shadcn/ui** (Base UI)
+- **next/font**: Fraunces (display), DM Sans (UI), Caveat (handwritten accents)
+- Player state: React context + a single `<audio>` element mounted in the root layout
+- Draggable seek bar (Base UI Slider) and volume control
+- **Media Session API** for lock-screen / hardware media keys
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 and press **Start the engine** (the gesture is required
+for audio autoplay by every browser).
+
+```bash
+npm run build
+npm start
+```
+
+## The three views
+
+| View | Local time | Clip |
+| --- | --- | --- |
+| Morning | 5 am – 12 pm | `public/truck/morning.mp4` |
+| Afternoon | 12 pm – 5 pm | `public/truck/afternoon.mp4` |
+| Evening | 5 pm – 5 am | `public/truck/evening.mp4` |
+
+The header switcher overrides the automatic choice for the current session. Views
+are defined in `src/lib/views.ts`. All three clips stay stacked on top of each
+other, so switching crossfades over 1.5s without the cabin jumping; the idle
+clips pause once the fade ends to keep bandwidth down.
+
+## Media hosting (keep the repo small)
+
+The thirteen MP3s are ~85 MB and the three background clips are ~4 MB, so none of it is
+**committed**. Every media URL is built from one variable:
+
+```env
+NEXT_PUBLIC_MEDIA_BASE_URL=
+```
+
+- Empty → served from `public/` (local development).
+- Set → loaded from the CDN:
+  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/music/<file>.mp3`
+  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.mp4`
+  - `${NEXT_PUBLIC_MEDIA_BASE_URL}/truck/morning.jpg` (and afternoon/evening)
+
+Works with ImageKit or Cloudinary. Upload script included for ImageKit:
+
+```bash
+npm run upload:media     # songs + all three scenes + posters
+npm run upload:music     # songs only
+npm run upload:truck     # scenes + posters only
+```
+
+See **[docs/media-hosting.md](docs/media-hosting.md)** for the full walkthrough.
+
+## Add a song
+
+One command probes the duration, names the file, uploads it to ImageKit, and
+appends it to the playlist:
+
+```bash
+npm run add:song -- "C:\Music\song.mp3"
+```
+
+It asks for title, film, year, and artist. To pass them non-interactively:
+
+```bash
+node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="Ek Ajnabee Haseena Se" --film="Ajnabee" --year=1974 --artist="Kishore Kumar"
+```
+
+Or drop a file into `public/music/` and run `npm run add:song` with no arguments;
+it picks up any unreferenced file. Missing film/year/artist can be left out.
+Requires `ffprobe` on `PATH` and `IMAGEKIT_PRIVATE_KEY` in `.env.local`.
+
+## Project layout
+
+```
+src/
+  app/
+    layout.tsx                 fonts, metadata, PlayerProvider
+    page.tsx                   renders the highway experience
+    globals.css                palette, keyframes, film grain
+  components/
+    truck-experience.tsx       scene + header + player composition
+    truck-scene.tsx            looping background clip + cinematic overlays
+    view-switcher.tsx          morning / afternoon / evening control
+    site-header.tsx            floating glass header with on-air status
+    entry-overlay.tsx          "Start the engine" autoplay gate
+    player/
+      player-provider.tsx      single audio element, queue, seeking, Media Session
+      player-card.tsx          desktop dashboard radio card
+      mobile-dock.tsx          mobile bottom dock
+      seek-bar.tsx             draggable progress line
+      controls.tsx             play / previous / next / volume controls
+      vinyl.tsx                spinning record
+      equalizer.tsx            animated signal bars
+  lib/
+    views.ts                   the three scenes + time-of-day selection
+    tracks.ts                  track metadata + time formatting
+    media.ts                   builds media URLs from NEXT_PUBLIC_MEDIA_BASE_URL
+scripts/
+  upload-media.mjs             uploads songs + truck assets to ImageKit
+  add-song.mjs                 add a song to the playlist + CDN in one step
+docs/
+  media-hosting.md             CDN setup (ImageKit / Cloudinary)
+public/
+  music/                       the 13 MP3s (gitignored)
+  truck/                       three clips + posters (gitignored)
+```
+
+## Playlist
+
+1. Dekha Ek Khwab — Silsila (1981)
+2. Mere Sapno Ki Rani — Aradhana (1969)
+3. Kya Hua Tera Wada — Hum Kisise Kum Nahin (1977)
+4. Meri Pyari Bindu — Padosan (1968)
+5. O Mere Dil Ke Chain — Mere Jeevan Saathi (1972)
+6. Panna Ki Tamanna Hai — Heera Panna (1973)
+7. Tere Bina Dil Lagta Nahi — Deewana Mastana (1997)
+8. Mere Rang Mein Rangne Wali — Maine Pyar Kiya (1989)
+9. Ek Ajnabee Haseena Se — Ajnabee (1974)
+10. Chunnari Chunnari — Biwi No.1 (1999)
+11. Main Nikla Gaddi Leke — Gadar: Ek Prem Katha (2001)
+12. Main Toh Raste Se Ja Raha Tha — Coolie No.1 (1995)
+13. Odhani Odh Ke Nachu — Tere Naam (2003)
+
+Playback auto-advances and loops back to track 1. Volume is remembered in
+`localStorage`. Drag the line under the song title (or use arrow keys on its dot)
+to seek.
+
+## Notes
+
+- The background clips are muted, re-encoded to ~1.3 MB each, and served from the
+  CDN. Their URLs add `?tr=f-mp4`, because ImageKit's auto-format path returns 404
+  for Chrome/Firefox on the bare video URL. The forced format works everywhere and
+  still supports range requests.
+- Songs are commercial, copyrighted recordings. They are fine for a local demo,
+  but you need a license to host or monetize them publicly. Avoid committing the
+  MP3s to a public repository if you plan to open-source the project.
+- Add or reorder tracks in `src/lib/tracks.ts`. Film, year, and artist are optional.
+- `NEXT_PUBLIC_MEDIA_BASE_URL` is inlined at build time — change it in your host's
+  environment variables and redeploy, not just at runtime.
