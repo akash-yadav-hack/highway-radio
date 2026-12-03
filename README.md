@@ -2,7 +2,7 @@
 
 Three windows. One long road. Old Hindi songs.
 
-A full-screen truck-driving scene that plays thirteen handpicked Hindi film classics
+A full-screen truck-driving scene that plays sixteen handpicked Hindi film classics
 on loop through a dashboard radio. Every song change rolls the view from morning
 to afternoon to evening and back. No library browsing; just play, pause, seek, or
 skip.
@@ -13,7 +13,7 @@ skip.
 - **Tailwind CSS v4** + **shadcn/ui** (Base UI)
 - **next/font**: Fraunces (display), DM Sans (UI), Caveat (handwritten accents)
 - Player state: React context + a single `<audio>` element mounted in the root layout
-- Draggable seek bar (Base UI Slider) and volume control
+- Pointer-driven seek bar (click, drag, touch, or keyboard) and volume/mute control
 - **Media Session API** for lock-screen / hardware media keys
 
 ## Run it
@@ -83,24 +83,24 @@ See **[docs/media-hosting.md](docs/media-hosting.md)** for the full walkthrough.
 
 ## Add a song
 
-One command probes the duration, names the file, uploads it to ImageKit, and
-appends it to the playlist:
+One command probes the duration, names the file, uploads the song and optional
+cover art to ImageKit, and appends the entry to the playlist:
 
 ```bash
-npm run add:song -- "C:\Music\song.mp3"
+npm run add:song -- "C:\Music\song.mp3" --cover="C:\Art\cover.jpg"
 ```
 
 It asks for title, film, year, and artist. To pass them non-interactively:
 
 ```bash
-node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="Ek Ajnabee Haseena Se" --film="Ajnabee" --year=1974 --artist="Kishore Kumar"
+node --env-file-if-exists=.env.local scripts/add-song.mjs "C:\Music\song.mp3" --title="Ek Ajnabee Haseena Se" --film="Ajnabee" --year=1974 --artist="Kishore Kumar" --cover="C:\Art\ajnabee.jpg"
 ```
 
 Or drop a file into `public/music/` and run `npm run add:song` with no arguments;
-it picks up any unreferenced file. The script creates `public/music/` when needed,
-then removes the staging copy and empty folder after uploading an external file.
-Missing film/year/artist can be left out. Requires `ffprobe` on `PATH` and
-`IMAGEKIT_PRIVATE_KEY` in `.env.local`.
+it picks up any unreferenced file. The script creates `public/music/` and
+`public/covers/` when needed, then removes the staging copies and empty folders
+after uploading an external file. Missing film/year/artist, or `--cover`, can be
+left out. Requires `ffprobe` on `PATH` and `IMAGEKIT_PRIVATE_KEY` in `.env.local`.
 
 ## Project layout
 
@@ -152,11 +152,16 @@ local staging, but runtime media comes from `NEXT_PUBLIC_MEDIA_BASE_URL`.
 11. Main Nikla Gaddi Leke — Gadar: Ek Prem Katha (2001)
 12. Main Toh Raste Se Ja Raha Tha — Coolie No.1 (1995)
 13. Odhani Odh Ke Nachu — Tere Naam (2003)
+14. Aaye Ho Meri Zindagi Mein — Raja Hindustani (1996)
+15. Chori Chori Dil Tera — Phool Aur Angaar (1993)
+16. Mujhse Mohabbat Ka Izhaar — Hum Hain Rahi Pyar Ke (1993)
 
 Playback auto-advances and loops back to track 1. Volume is remembered in
-`localStorage`. Drag the line under the song title (or use arrow keys on its dot)
-to seek. Each track carries a `cover` (600x600 album art) that spins on the deck;
-the disc pauses with the audio.
+`localStorage`, and the speaker button mutes/unmutes instantly. Click, drag, or
+touch anywhere on the progress bar to seek — the timestamp follows the drag — and
+use the arrow keys, Home, End, or PageUp/PageDown when it has focus. Each track
+carries a `cover` (600x600 album art) that spins on the deck; the disc pauses with
+the audio.
 
 The album art in this demo is sourced from Apple Music / iTunes artwork and is
 only meant for local preview. Replace it with licensed or original art before

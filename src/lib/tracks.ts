@@ -145,6 +145,36 @@ export const tracks: Track[] = [
     src: mediaUrl("/music/13-odhani-odh-ke-nachu.mp3"),
     cover: mediaUrl("/covers/13-odhani-odh-ke-nachu.jpg"),
   },
+  {
+    id: "aaye-ho-meri-zindagi-mein",
+    title: "Aaye Ho Meri Zindagi Mein",
+    film: "Raja Hindustani",
+    year: 1996,
+    artist: "Alka Yagnik",
+    duration: 308,
+    src: mediaUrl("/music/14-aaye-ho-meri-zindagi-mein.mp3"),
+    cover: mediaUrl("/covers/14-aaye-ho-meri-zindagi-mein.jpg"),
+  },
+  {
+    id: "chori-chori-dil-tera",
+    title: "Chori Chori Dil Tera",
+    film: "Phool Aur Angaar",
+    year: 1993,
+    artist: "Kumar Sanu, Sujata Goswamy",
+    duration: 279,
+    src: mediaUrl("/music/15-chori-chori-dil-tera.mp3"),
+    cover: mediaUrl("/covers/15-chori-chori-dil-tera.jpg"),
+  },
+  {
+    id: "mujhse-mohabbat-ka-izhaar",
+    title: "Mujhse Mohabbat Ka Izhaar",
+    film: "Hum Hain Rahi Pyar Ke",
+    year: 1993,
+    artist: "Kumar Sanu, Alka Yagnik",
+    duration: 300,
+    src: mediaUrl("/music/16-mujhse-mohabbat-ka-izhaar.mp3"),
+    cover: mediaUrl("/covers/16-mujhse-mohabbat-ka-izhaar.jpg"),
+  },
 ];
 
 /** "Silsila · 1981", or "" when the metadata is missing. */
