@@ -18,13 +18,8 @@ export function TruckExperience() {
       <TruckScene view={view} />
       <SiteHeader />
 
-      <div className="pointer-events-none absolute inset-0 hidden items-center justify-center px-4 pb-6 pt-24 md:flex">
-        <div className="pointer-events-auto flex w-full max-w-[430px] flex-col items-center gap-4">
-          <PlayerCard />
-          <p className="font-hand text-sm text-[#f3e6d2]/50">
-            auto-playing · windows down
-          </p>
-        </div>
+      <div className="pointer-events-none fixed bottom-[28px] left-1/2 z-40 hidden w-[90%] max-w-[580px] -translate-x-1/2 md:block">
+        <PlayerCard />
       </div>
 
       <MobileDock />
