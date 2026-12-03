@@ -179,3 +179,6 @@ publishing.
 - Add or reorder tracks in `src/lib/tracks.ts`. Film, year, and artist are optional.
 - `NEXT_PUBLIC_MEDIA_BASE_URL` is inlined at build time — change it in your host's
   environment variables and redeploy, not just at runtime.
+- Set `NEXT_PUBLIC_SITE_URL` to the deployed origin (for example
+  `https://highway-radio.vercel.app`) so canonical and Open Graph URLs are correct.
+  It falls back to `http://localhost:3000` when unset.
