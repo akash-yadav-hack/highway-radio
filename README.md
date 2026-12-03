@@ -40,16 +40,6 @@ I always loved the vibe of late-night highway drives and the classic hand-painte
    This is the only required variable. The app builds every song, cover and video
    URL from it. The public folder is not needed at runtime.
 
-   If you also want to use the upload scripts, add these two lines:
-
-   ```env
-   IMAGEKIT_PRIVATE_KEY=your_private_key
-   IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_endpoint
-   ```
-
-   `NEXT_PUBLIC_SITE_URL` is optional. Set it to your real site address when you
-   deploy, for example `https://highway-radio.vercel.app`.
-
 5. Start the development server.
 
    ```bash
