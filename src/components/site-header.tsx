@@ -2,16 +2,8 @@
 
 import { Truck } from "lucide-react";
 import { usePlayer } from "@/components/player/player-provider";
-import { ViewSwitcher } from "@/components/view-switcher";
-import type { RoadView } from "@/lib/views";
 
-export function SiteHeader({
-  view,
-  onViewChange,
-}: {
-  view: RoadView;
-  onViewChange: (view: RoadView) => void;
-}) {
+export function SiteHeader() {
   const { isPlaying } = usePlayer();
 
   return (
@@ -30,21 +22,17 @@ export function SiteHeader({
         </div>
       </div>
 
-      <div className="pointer-events-auto flex items-center gap-2">
-        <ViewSwitcher value={view} onChange={onViewChange} />
-
-        <div className="hidden items-center gap-2 rounded-full border border-[#f3e6d2]/15 bg-[#140f0b]/50 px-3.5 py-2 backdrop-blur-md md:flex">
-          <span
-            className={
-              isPlaying
-                ? "air-dot size-1.5 rounded-full bg-[#7fd1a5] shadow-[0_0_8px_#7fd1a5]"
-                : "size-1.5 rounded-full bg-[#f3e6d2]/30"
-            }
-          />
-          <span className="text-[9px] uppercase tracking-[0.22em] text-[#f3e6d2]/70">
-            {isPlaying ? "On air" : "Standby"}
-          </span>
-        </div>
+      <div className="pointer-events-auto hidden items-center gap-2 rounded-full border border-[#f3e6d2]/15 bg-[#140f0b]/50 px-3.5 py-2 backdrop-blur-md md:flex">
+        <span
+          className={
+            isPlaying
+              ? "air-dot size-1.5 rounded-full bg-[#7fd1a5] shadow-[0_0_8px_#7fd1a5]"
+              : "size-1.5 rounded-full bg-[#f3e6d2]/30"
+          }
+        />
+        <span className="text-[9px] uppercase tracking-[0.22em] text-[#f3e6d2]/70">
+          {isPlaying ? "On air" : "Standby"}
+        </span>
       </div>
     </header>
   );

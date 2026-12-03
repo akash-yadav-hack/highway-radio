@@ -3,9 +3,9 @@
 Three windows. One long road. Old Hindi songs.
 
 A full-screen truck-driving scene that plays thirteen handpicked Hindi film classics
-on loop through a dashboard radio. Switch between morning, afternoon, and evening
-views — or let the local clock pick one. No library browsing; just play, pause,
-seek, or skip.
+on loop through a dashboard radio. Every song change rolls the view from morning
+to afternoon to evening and back. No library browsing; just play, pause, seek, or
+skip.
 
 ## Stack
 
@@ -31,18 +31,19 @@ npm run build
 npm start
 ```
 
-## The three views
+## The three scenes
 
-| View | Local time | Clip |
-| --- | --- | --- |
-| Morning | 5 am – 12 pm | `public/truck/morning.mp4` |
-| Afternoon | 12 pm – 5 pm | `public/truck/afternoon.mp4` |
-| Evening | 5 pm – 5 am | `public/truck/evening.mp4` |
+| Scene | Clip |
+| --- | --- |
+| Morning | `public/truck/morning.mp4` |
+| Afternoon | `public/truck/afternoon.mp4` |
+| Evening | `public/truck/evening.mp4` |
 
-The header switcher overrides the automatic choice for the current session. Views
-are defined in `src/lib/views.ts`. All three clips stay stacked on top of each
-other, so switching crossfades over 1.5s without the cabin jumping; the idle
-clips pause once the fade ends to keep bandwidth down.
+The background follows the playlist: track 1 is morning, track 2 afternoon, track 3
+evening, then it cycles. Pressing Next/Previous — or letting a song finish —
+crossfades to the next scene over 1.5s. All three clips stay stacked so the cabin
+never jumps; the idle clips pause once the fade ends to keep bandwidth down.
+Scenes are defined in `src/lib/views.ts`.
 
 ## Media hosting (keep the repo small)
 
@@ -98,8 +99,7 @@ src/
     globals.css                palette, keyframes, film grain
   components/
     truck-experience.tsx       scene + header + player composition
-    truck-scene.tsx            looping background clip + cinematic overlays
-    view-switcher.tsx          morning / afternoon / evening control
+    truck-scene.tsx            stacked background clips + crossfade
     site-header.tsx            floating glass header with on-air status
     entry-overlay.tsx          "Start the engine" autoplay gate
     player/
@@ -111,7 +111,7 @@ src/
       vinyl.tsx                spinning record
       equalizer.tsx            animated signal bars
   lib/
-    views.ts                   the three scenes + time-of-day selection
+    views.ts                   the three scenes + their CDN clips
     tracks.ts                  track metadata + time formatting
     media.ts                   builds media URLs from NEXT_PUBLIC_MEDIA_BASE_URL
 scripts/
