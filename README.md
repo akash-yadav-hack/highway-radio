@@ -6,12 +6,6 @@ A nostalgic Indian truck-cabin music station built on Next.js. Switch tracks and
 
 I always loved the vibe of late-night highway drives and the classic hand-painted Indian truck interiors ("Mera Bharat Mahan", "Horn OK Please", swinging jhumars). Instead of a standard flat music player, I wanted to build an ambient radio web app where changing the music changes the mood and time of day outside the windshield without breaking the immersion.
 
-## What you need
-
-- Node.js 20 or newer
-- npm
-- An ImageKit account (or any CDN that gives you direct file URLs)
-- ffmpeg with ffprobe on your PATH, only if you want to use the add song script
 
 ## How to run the project
 
